@@ -16,7 +16,7 @@ public sealed class PlexOpenApiHttpClient : IPlexOpenApiHttpClient
     private readonly IHttpClientCache _httpClientCache;
     private readonly IConfiguration _config;
 
-    private const string _prodBaseUrl = "http://localhost:32400";
+    private static readonly Uri _prodBaseUrl = new("http://localhost:32400", UriKind.Absolute);
 
     public PlexOpenApiHttpClient(IHttpClientCache httpClientCache, IConfiguration config)
     {
@@ -28,7 +28,7 @@ public sealed class PlexOpenApiHttpClient : IPlexOpenApiHttpClient
     {
         return _httpClientCache.Get(nameof(PlexOpenApiHttpClient), _config, static config =>
         {
-            var baseAddress = new Uri(config["Plex:ClientBaseUrl"] ?? _prodBaseUrl, UriKind.Absolute);
+            Uri baseAddress = config["Plex:ClientBaseUrl"] is { } url ? new Uri(url, UriKind.Absolute) : _prodBaseUrl;
 
             var apiKey = config.GetStringStrict("Plex:ApiKey");
             string authHeaderName = config["Plex:AuthHeaderName"] ?? "X-Plex-Token";
