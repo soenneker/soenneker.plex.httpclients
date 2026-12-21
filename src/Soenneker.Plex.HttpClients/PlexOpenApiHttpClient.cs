@@ -26,14 +26,14 @@ public sealed class PlexOpenApiHttpClient : IPlexOpenApiHttpClient
 
     public ValueTask<HttpClient> Get(CancellationToken cancellationToken = default)
     {
-        return _httpClientCache.Get(nameof(PlexOpenApiHttpClient), (config: _config, baseUrl: _config["Plex:ClientBaseUrl"] ?? _prodBaseUrl), static state =>
+        return _httpClientCache.Get(nameof(PlexOpenApiHttpClient), _config, static config =>
         {
-            var baseAddress = new Uri(state.baseUrl, UriKind.Absolute);
+            var baseAddress = new Uri(config["Plex:ClientBaseUrl"] ?? _prodBaseUrl, UriKind.Absolute);
 
-            var apiKey = state.config.GetStringStrict("Plex:ApiKey");
-            string authHeaderName = state.config["Plex:AuthHeaderName"] ?? "X-Plex-Token";
-            string authHeaderValueTemplate = state.config["Plex:AuthHeaderValueTemplate"] ?? "{token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            var apiKey = config.GetStringStrict("Plex:ApiKey");
+            string authHeaderName = config["Plex:AuthHeaderName"] ?? "X-Plex-Token";
+            string? authHeaderValueTemplate = config["Plex:AuthHeaderValueTemplate"];
+            string authHeaderValue = authHeaderValueTemplate is null or "{token}" ? apiKey : authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             return new HttpClientOptions
             {
